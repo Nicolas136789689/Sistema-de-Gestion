@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS Nuclear Control System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Partículas animadas de fondo -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header con navegación funcional -->
+    <header>
+        <nav>
+            <div class="logo">⚛ NEXUS NUCLEAR</div>
+            <ul class="nav-menu">
+                <li><a href="#control" onclick="mostrarSeccion('control')">Control</a></li>
+                <li><a href="#reactores" onclick="mostrarSeccion('reactores')">Reactores</a></li>
+                <li><a href="#monitoreo" onclick="mostrarSeccion('monitoreo')">Monitoreo</a></li>
+                <li><a href="#seguridad" onclick="mostrarSeccion('seguridad')">Seguridad</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Container principal -->
+    <div class="container">
+        <!-- Estado del sistema con indicador de reactor -->
+        <div class="system-status">
+            <span>⚡ PANEL DE CONTROL PRINCIPAL</span>
+            <div class="status-indicators">
+                <span class="reactor-status" id="reactorStatus">🔴 REACTOR DETENIDO</span>
+                <span class="status-badge" id="systemStatus">SISTEMA OPERACIONAL</span>
+            </div>
+        </div>
+
+        <!-- Sección Control -->
+        <div id="seccion-control" class="seccion-activa">
+            <!-- Grid de paneles de control -->
+            <div class="control-grid">
+                <!-- Panel 1: Control de Temperatura -->
+                <div class="control-card">
+                    <div class="card-icon">🌡️</div>
+                    <h3 class="card-title">CONTROL DE TEMPERATURA DEL NÚCLEO</h3>
+                    
+                    <div class="slider-container">
+                        <div class="slider-labels">
+                            <span>Mínimo: 200°C</span>
+                            <span>Máximo: 800°C</span>
+                        </div>
+                        <input type="range" class="custom-slider" id="tempSlider" min="200" max="800" value="450">
+                        <div class="slider-value" id="tempValue">450 °C</div>
+                    </div>
+
+                    <button class="control-btn" onclick="aplicarTemperatura()">APLICAR CAMBIO DE TEMPERATURA</button>
+                    <div class="warning-msg">⚠️ Temperatura óptima: 400-500°C</div>
+                </div>
+
+                <!-- Panel 2: Presión del Sistema -->
+                <div class="control-card">
+                    <div class="card-icon">⚙️</div>
+                    <h3 class="card-title">PRESIÓN DEL SISTEMA</h3>
+                    
+                    <div class="slider-container">
+                        <div class="slider-labels">
+                            <span>Mínimo: 50 Bar</span>
+                            <span>Máximo: 200 Bar</span>
+                        </div>
+                        <input type="range" class="custom-slider" id="pressureSlider" min="50" max="200" value="120">
+                        <div class="slider-value" id="pressureValue">120 Bar</div>
+                    </div>
+
+                    <button class="control-btn" onclick="ajustarPresion()">AJUSTAR PRESIÓN DEL SISTEMA</button>
+                    <div class="warning-msg">⚠️ Presión óptima: 100-140 Bar</div>
+                </div>
+
+                <!-- Panel 3: Sistema de Refrigeración -->
+                <div class="control-card">
+                    <div class="card-icon">💧</div>
+                    <h3 class="card-title">SISTEMA DE REFRIGERACIÓN</h3>
+                    
+                    <div class="slider-container">
+                        <div class="slider-labels">
+                            <span>Nivel: 0%</span>
+                            <span>Nivel: 100%</span>
+                        </div>
+                        <input type="range" class="custom-slider" id="coolantSlider" min="0" max="100" value="85">
+                        <div class="slider-value" id="coolantValue">85 %</div>
+                    </div>
+
+                    <button class="control-btn" onclick="actualizarRefrigerante()">ACTUALIZAR NIVEL DE REFRIGERANTE</button>
+                    <div class="warning-msg warning-critical" id="coolantWarning">⚠️ Nivel crítico: < 30%</div>
+                </div>
+
+                <!-- Panel 4: Nivel de Potencia -->
+                <div class="control-card">
+                    <div class="card-icon">⚡</div>
+                    <h3 class="card-title">NIVEL DE POTENCIA DEL REACTOR</h3>
+                    
+                    <div class="slider-container">
+                        <div class="slider-labels">
+                            <span>Apagado: 0%</span>
+                            <span>Máximo: 100%</span>
+                        </div>
+                        <input type="range" class="custom-slider" id="powerSlider" min="0" max="100" value="75">
+                        <div class="slider-value" id="powerValue">75 %</div>
+                    </div>
+
+                    <button class="control-btn" onclick="modificarPotencia()">MODIFICAR NIVEL DE POTENCIA</button>
+                    <div class="warning-msg">⚠️ Potencia nominal: 70-85%</div>
+                </div>
+            </div>
+
+            <!-- Botones de control principales -->
+            <div class="main-controls">
+                <button class="btn" id="btnIniciar" onclick="iniciarReactor()">▶ Iniciar Reactor</button>
+                <button class="btn btn-warning" id="btnDetener" onclick="detenerReactor()" disabled>⏸ Detener Reactor</button>
+                <button class="btn btn-danger" onclick="simularFalla()">⚡ Simular Falla</button>
+                <button class="btn btn-report" onclick="generarReporte()">📊 Generar Reporte</button>
+            </div>
+
+            <!-- Panel de peligro con opción de estabilizar -->
+            <div class="danger-panel" id="dangerPanel">
+                <div class="danger-content">
+                    <div class="danger-icon">🚨</div>
+                    <h2>ALERTA DE PELIGRO CRÍTICO</h2>
+                    <p id="dangerMessage">Sistema en estado crítico</p>
+                    <div class="danger-stats" id="dangerStats"></div>
+                    <button class="stabilize-btn" onclick="estabilizarReactor()">
+                        🛡️ ESTABILIZAR REACTOR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Reactores -->
+        <div id="seccion-reactores" class="seccion-oculta">
+            <div class="reactor-info-panel">
+                <h2 class="section-title">INFORMACIÓN DE REACTORES</h2>
+                <div class="reactor-details-grid">
+                    <div class="reactor-detail-card">
+                        <h3>⚛️ Reactor Principal A-1</h3>
+                        <p><strong>Tipo:</strong> PWR (Reactor de Agua Presurizada)</p>
+                        <p><strong>Capacidad:</strong> 1.4 GW</p>
+                        <p><strong>Estado:</strong> <span id="reactor1-status">En línea</span></p>
+                        <p><strong>Combustible:</strong> Uranio-235 enriquecido</p>
+                        <p><strong>Tiempo operativo:</strong> <span id="reactor1-time">0h</span></p>
+                    </div>
+                    <div class="reactor-detail-card">
+                        <h3>⚛️ Reactor Secundario B-2</h3>
+                        <p><strong>Tipo:</strong> BWR (Reactor de Agua Hirviente)</p>
+                        <p><strong>Capacidad:</strong> 1.2 GW</p>
+                        <p><strong>Estado:</strong> <span id="reactor2-status">En línea</span></p>
+                        <p><strong>Combustible:</strong> Uranio-235 enriquecido</p>
+                        <p><strong>Tiempo operativo:</strong> <span id="reactor2-time">0h</span></p>
+                    </div>
+                    <div class="reactor-detail-card">
+                        <h3>⚛️ Reactor de Respaldo C-3</h3>
+                        <p><strong>Tipo:</strong> CANDU (Uranio Natural)</p>
+                        <p><strong>Capacidad:</strong> 1.2 GW</p>
+                        <p><strong>Estado:</strong> <span id="reactor3-status">Standby</span></p>
+                        <p><strong>Combustible:</strong> Uranio natural</p>
+                        <p><strong>Tiempo operativo:</strong> <span id="reactor3-time">0h</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Monitoreo -->
+        <div id="seccion-monitoreo" class="seccion-oculta">
+            <div class="monitor-section">
+                <h2 class="section-title">MONITOREO EN TIEMPO REAL</h2>
+                <div class="monitor-grid">
+                    <div class="monitor-card">
+                        <div class="monitor-icon">⚡</div>
+                        <div class="monitor-label">Potencia Total</div>
+                        <div class="monitor-value" id="powerOutput">3.8 GW</div>
+                    </div>
+                    <div class="monitor-card">
+                        <div class="monitor-icon">☢️</div>
+                        <div class="monitor-label">Radiación</div>
+                        <div class="monitor-value" id="radiation">0.12 mSv</div>
+                    </div>
+                    <div class="monitor-card">
+                        <div class="monitor-icon">🌡️</div>
+                        <div class="monitor-label">Temperatura Promedio</div>
+                        <div class="monitor-value" id="avgTemp">450°C</div>
+                    </div>
+                    <div class="monitor-card">
+                        <div class="monitor-icon">✅</div>
+                        <div class="monitor-label">Estado del Sistema</div>
+                        <div class="monitor-value" id="systemState">ÓPTIMO</div>
+                    </div>
+                </div>
+
+                <!-- Historial de eventos -->
+                <div class="event-log">
+                    <h3>📋 REGISTRO DE EVENTOS</h3>
+                    <div class="log-container" id="eventLog">
+                        <div class="log-entry">✓ Sistema iniciado correctamente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Seguridad -->
+        <div id="seccion-seguridad" class="seccion-oculta">
+            <div class="security-panel">
+                <h2 class="section-title">PROTOCOLOS DE SEGURIDAD</h2>
+                <div class="security-grid">
+                    <div class="security-card">
+                        <div class="security-icon">🛡️</div>
+                        <h3>Contención Primaria</h3>
+                        <p>Estado: <span class="status-ok">ACTIVO</span></p>
+                        <p>Integridad: 100%</p>
+                    </div>
+                    <div class="security-card">
+                        <div class="security-icon">🚨</div>
+                        <h3>Sistema de Emergencia</h3>
+                        <p>Estado: <span class="status-ok">LISTO</span></p>
+                        <p>Última prueba: Hoy</p>
+                    </div>
+                    <div class="security-card">
+                        <div class="security-icon">💧</div>
+                        <h3>Refrigeración de Emergencia</h3>
+                        <p>Estado: <span class="status-ok">LISTO</span></p>
+                        <p>Capacidad: 100%</p>
+                    </div>
+                    <div class="security-card">
+                        <div class="security-icon">📡</div>
+                        <h3>Sistema de Monitoreo</h3>
+                        <p>Estado: <span class="status-ok">OPERATIVO</span></p>
+                        <p>Sensores: 42/42</p>
+                    </div>
+                </div>
+                
+                <div class="protocol-info">
+                    <h3>📋 Procedimientos de Emergencia</h3>
+                    <ul>
+                        <li>✓ Protocolo SCRAM - Apagado de emergencia inmediato</li>
+                        <li>✓ Protocolo de Evacuación - Nivel 1, 2, 3</li>
+                        <li>✓ Sistema de Contención - Sellado automático</li>
+                        <li>✓ Refrigeración de Emergencia - Activación automática</li>
+                        <li>✓ Notificación Autoridades - Sistema automático</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
